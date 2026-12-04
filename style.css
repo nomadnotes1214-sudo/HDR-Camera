@@ -54,6 +54,28 @@ video {
   display: block;
 }
 
+.preview-start {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  max-width: calc(100% - 32px);
+  min-width: 170px;
+  padding: 14px 20px;
+  transform: translate(-50%, -50%);
+  background: #00c8ff;
+  color: #00121c;
+  box-shadow: 0 4px 20px #0009;
+}
+
+.preview-start:hover:not(:disabled) {
+  transform: translate(-50%, -50%) translateY(-2px);
+}
+
+.preview-start[hidden] {
+  display: none;
+}
+
 .camera-overlay {
   position: absolute;
   inset: 12px;

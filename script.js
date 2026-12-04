@@ -1,4 +1,5 @@
 const video = document.getElementById("video");
+const previewStartBtn = document.getElementById("previewStartBtn");
 const startBtn = document.getElementById("startBtn");
 const switchBtn = document.getElementById("switchBtn");
 const captureBtn = document.getElementById("captureBtn");
@@ -45,6 +46,9 @@ function stopCamera() {
     stream = null;
   }
   video.srcObject = null;
+  previewStartBtn.hidden = false;
+  previewStartBtn.disabled = false;
+  previewStartBtn.textContent = "Start Camera";
   captureBtn.disabled = true;
   recordBtn.disabled = true;
   switchBtn.disabled = true;
@@ -60,16 +64,25 @@ function showCameraError(error) {
   };
   status.textContent = messages[error.name] ||
     `Could not start the camera: ${error.message || "unknown error"}`;
+  resolution.textContent = error.name === "NotAllowedError"
+    ? "Camera permission blocked"
+    : "Camera unavailable";
 }
 
 async function startCamera() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     status.textContent = "Camera access requires a supported browser and a secure HTTPS connection (or localhost).";
+    resolution.textContent = "Camera needs HTTPS or localhost";
+    previewStartBtn.textContent = "Open on HTTPS / localhost";
+    previewStartBtn.disabled = true;
     return;
   }
 
   stopCamera();
   startBtn.disabled = true;
+  previewStartBtn.disabled = true;
+  previewStartBtn.textContent = "Starting camera…";
+  resolution.textContent = "Starting camera…";
   status.textContent = "Starting camera…";
 
   try {
@@ -85,7 +98,8 @@ async function startCamera() {
     }
 
     if (cameraPermission === "denied") {
-      status.textContent = "Camera access is blocked for this site. Open browser site settings, set Camera to Allow, then reload this page.";
+      status.textContent = "Camera access is blocked for this site. Open browser site settings, set Camera to Allow, then tap Retry Camera.";
+      resolution.textContent = "Camera permission blocked";
       return;
     }
 
@@ -119,12 +133,18 @@ async function startCamera() {
     switchBtn.disabled = false;
     configureZoom(capabilities.zoom);
     applySelectedTemplate();
+    previewStartBtn.hidden = true;
     status.textContent = "Camera ready. Choose a look, then capture a photo or record a video.";
   } catch (error) {
     stopCamera();
     showCameraError(error);
   } finally {
     startBtn.disabled = false;
+    previewStartBtn.disabled = false;
+    previewStartBtn.hidden = Boolean(stream);
+    if (!stream && previewStartBtn.textContent !== "Open on HTTPS / localhost") {
+      previewStartBtn.textContent = "Retry Camera";
+    }
   }
 }
 
@@ -468,6 +488,7 @@ async function installApp() {
 }
 
 startBtn.addEventListener("click", startCamera);
+previewStartBtn.addEventListener("click", startCamera);
 switchBtn.addEventListener("click", switchCamera);
 captureBtn.addEventListener("click", capturePhoto);
 recordBtn.addEventListener("click", toggleRecording);
