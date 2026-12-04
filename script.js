@@ -7,6 +7,8 @@ const recordBtn = document.getElementById("recordBtn");
 const installBtn = document.getElementById("installBtn");
 const status = document.getElementById("status");
 const resolution = document.getElementById("resolution");
+const cameraHelp = document.getElementById("cameraHelp");
+const cameraState = document.getElementById("cameraState");
 const cameraResolution = document.getElementById("cameraResolution");
 const zoomRange = document.getElementById("zoomRange");
 const zoomValue = document.getElementById("zoomValue");
@@ -60,6 +62,9 @@ function stopCamera() {
   currentZoom = 1;
   zoomRange.value = "1";
   zoomValue.value = "1×";
+  cameraState.textContent = "● CAMERA OFF";
+  cameraResolution.textContent = "CAMERA OFF";
+  cameraHelp.hidden = true;
   previewStartBtn.hidden = false;
   previewStartBtn.disabled = false;
   previewStartBtn.textContent = "Start Camera";
@@ -70,17 +75,27 @@ function stopCamera() {
 }
 
 function showCameraError(error) {
+  if (error.name === "NotAllowedError" || error.name === "SecurityError") {
+    const help = "Camera is blocked: tap the lock/site icon by the address bar → Site settings → Camera → Allow. On Android, also allow Camera for your browser in phone Settings. Reload this page, then tap Retry Camera.";
+    status.textContent = help;
+    cameraHelp.textContent = help;
+    cameraHelp.hidden = false;
+    cameraState.textContent = "● BLOCKED";
+    cameraResolution.textContent = "CAMERA BLOCKED";
+    resolution.textContent = "Camera permission blocked";
+    return;
+  }
+
   const messages = {
-    NotAllowedError: "Camera permission was denied. Allow camera access in your browser settings.",
     NotFoundError: "No camera was found on this device.",
     NotReadableError: "The camera is busy or unavailable. Close other apps using it and try again.",
     OverconstrainedError: "This camera cannot meet the requested settings. Try another camera."
   };
   status.textContent = messages[error.name] ||
     `Could not start the camera: ${error.message || "unknown error"}`;
-  resolution.textContent = error.name === "NotAllowedError"
-    ? "Camera permission blocked"
-    : "Camera unavailable";
+  resolution.textContent = "Camera unavailable";
+  cameraState.textContent = "● UNAVAILABLE";
+  cameraResolution.textContent = "CAMERA UNAVAILABLE";
 }
 
 async function startCamera() {
@@ -96,6 +111,8 @@ async function startCamera() {
   startBtn.disabled = true;
   previewStartBtn.disabled = true;
   previewStartBtn.textContent = "Starting camera…";
+  cameraState.textContent = "● STARTING";
+  cameraResolution.textContent = "CAMERA STARTING";
   resolution.textContent = "Starting camera…";
   status.textContent = "Starting camera…";
 
@@ -112,8 +129,7 @@ async function startCamera() {
     }
 
     if (cameraPermission === "denied") {
-      status.textContent = "Camera access is blocked for this site. Open browser site settings, set Camera to Allow, then tap Retry Camera.";
-      resolution.textContent = "Camera permission blocked";
+      showCameraError({ name: "NotAllowedError" });
       return;
     }
 
@@ -139,6 +155,7 @@ async function startCamera() {
     resolution.textContent = settings.width && settings.height
       ? `${settings.width} × ${settings.height}`
       : "Camera active";
+    cameraState.textContent = "● LIVE";
     cameraResolution.textContent = settings.width && settings.height
       ? `PREVIEW ${settings.width}×${settings.height}`
       : "CAMERA ACTIVE";

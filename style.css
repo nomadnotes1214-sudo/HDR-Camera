@@ -76,6 +76,27 @@ video {
   display: none;
 }
 
+.camera-help {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  top: calc(50% + 42px);
+  left: 12px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #000c;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  text-shadow: 0 1px 5px #000;
+}
+
+.camera-help[hidden] {
+  display: none;
+}
+
 .camera-overlay {
   position: absolute;
   inset: 12px;
@@ -439,6 +460,10 @@ footer {
 
   .camera-app {
     padding: 12px;
+  }
+
+  .camera-screen {
+    min-height: 240px;
   }
 
   button {

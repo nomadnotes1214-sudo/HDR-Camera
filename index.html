@@ -23,15 +23,16 @@
       <div class="camera-screen">
         <video id="video" autoplay playsinline muted></video>
         <button type="button" id="previewStartBtn" class="preview-start">Start Camera</button>
+        <p id="cameraHelp" class="camera-help" role="status" aria-live="polite" hidden></p>
         <div class="camera-overlay">
-          <span class="live">● LIVE</span>
+          <span id="cameraState" class="live">● CAMERA OFF</span>
           <span id="resolution">Waiting for camera...</span>
           <div class="focus-box"></div>
         </div>
       </div>
 
       <div class="camera-info">
-        <span id="cameraResolution">CAMERA READY</span>
+        <span id="cameraResolution">CAMERA OFF</span>
         <span>DEVICE ZOOM</span>
         <span>PHOTO + VIDEO</span>
       </div>
