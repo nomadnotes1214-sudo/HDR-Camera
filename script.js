@@ -13,6 +13,11 @@ const zoomValue = document.getElementById("zoomValue");
 const galleryGrid = document.getElementById("galleryGrid");
 const galleryCount = document.getElementById("galleryCount");
 const emptyGallery = document.getElementById("emptyGallery");
+const mediaViewer = document.getElementById("mediaViewer");
+const viewerTitle = document.getElementById("viewerTitle");
+const viewerImage = document.getElementById("viewerImage");
+const viewerVideo = document.getElementById("viewerVideo");
+const closeViewerBtn = document.getElementById("closeViewerBtn");
 const templateButtons = document.querySelectorAll("[data-template]");
 
 const templates = {
@@ -24,11 +29,15 @@ const templates = {
 };
 
 const maxGalleryItems = 8;
+const maxDigitalZoom = 4;
 const galleryItems = [];
 let stream = null;
 let facingMode = "environment";
+let zoomMode = "digital";
+let currentZoom = 1;
 let installPrompt = null;
 let selectedTemplate = "natural";
+let viewingItem = null;
 let recorder = null;
 let recorderStream = null;
 let recordingCanvas = null;
@@ -46,6 +55,11 @@ function stopCamera() {
     stream = null;
   }
   video.srcObject = null;
+  video.style.transform = "";
+  zoomMode = "digital";
+  currentZoom = 1;
+  zoomRange.value = "1";
+  zoomValue.value = "1×";
   previewStartBtn.hidden = false;
   previewStartBtn.disabled = false;
   previewStartBtn.textContent = "Start Camera";
@@ -149,35 +163,48 @@ async function startCamera() {
 }
 
 function configureZoom(zoomCapability) {
-  if (!zoomCapability || !Number.isFinite(zoomCapability.min) ||
-      !Number.isFinite(zoomCapability.max) || zoomCapability.max <= zoomCapability.min) {
-    zoomRange.min = "1";
-    zoomRange.max = "1";
-    zoomRange.step = "0.1";
-    zoomRange.value = "1";
-    zoomRange.disabled = true;
-    zoomValue.value = "Not supported";
-    return;
-  }
+  const supportsCameraZoom = zoomCapability &&
+    Number.isFinite(zoomCapability.min) &&
+    Number.isFinite(zoomCapability.max) &&
+    zoomCapability.max > zoomCapability.min;
 
-  zoomRange.min = String(zoomCapability.min);
-  zoomRange.max = String(zoomCapability.max);
-  zoomRange.step = String(zoomCapability.step || 0.1);
-  zoomRange.value = String(Math.max(zoomCapability.min, Math.min(1, zoomCapability.max)));
+  zoomMode = supportsCameraZoom ? "hardware" : "digital";
+  zoomRange.min = supportsCameraZoom ? String(zoomCapability.min) : "1";
+  zoomRange.max = supportsCameraZoom ? String(zoomCapability.max) : String(maxDigitalZoom);
+  zoomRange.step = supportsCameraZoom ? String(zoomCapability.step || 0.1) : "0.1";
+  zoomRange.value = String(supportsCameraZoom
+    ? Math.max(zoomCapability.min, Math.min(1, zoomCapability.max))
+    : 1);
+  currentZoom = Number(zoomRange.value);
   zoomRange.disabled = false;
-  zoomValue.value = `${Number(zoomRange.value).toFixed(1)}×`;
+  updateZoomPreview();
+}
+
+function updateZoomPreview() {
+  currentZoom = Number(zoomRange.value);
+  zoomValue.value = `${currentZoom.toFixed(1)}×${zoomMode === "digital" ? " digital" : ""}`;
+  video.style.transform = zoomMode === "digital" && currentZoom > 1
+    ? `scale(${currentZoom})`
+    : "";
 }
 
 async function changeZoom() {
   const track = stream && stream.getVideoTracks()[0];
   if (!track) return;
 
-  const value = Number(zoomRange.value);
-  zoomValue.value = `${value.toFixed(1)}×`;
+  updateZoomPreview();
+  if (zoomMode === "digital") return;
+
   try {
-    await track.applyConstraints({ advanced: [{ zoom: value }] });
+    await track.applyConstraints({ advanced: [{ zoom: currentZoom }] });
   } catch (error) {
-    status.textContent = `Could not change camera zoom: ${error.message}`;
+    zoomMode = "digital";
+    zoomRange.min = "1";
+    zoomRange.max = String(maxDigitalZoom);
+    zoomRange.step = "0.1";
+    zoomRange.value = String(Math.min(currentZoom, maxDigitalZoom));
+    updateZoomPreview();
+    status.textContent = `Camera zoom is unavailable; using digital zoom. ${error.message || ""}`.trim();
   }
 }
 
@@ -224,12 +251,34 @@ function captureFilename(kind, blob) {
   return `Basit-HDR-${kind}-${timestamp}.${fileExtension(blob, kind)}`;
 }
 
+function openGalleryViewer(item) {
+  viewingItem = item;
+  const isVideo = item.kind === "video";
+  viewerTitle.textContent = `${isVideo ? "Video" : "Photo"} preview`;
+  viewerImage.hidden = isVideo;
+  viewerVideo.hidden = !isVideo;
+
+  if (isVideo) {
+    viewerImage.removeAttribute("src");
+    viewerVideo.src = item.url;
+    viewerVideo.load();
+  } else {
+    viewerVideo.pause();
+    viewerVideo.removeAttribute("src");
+    viewerImage.src = item.url;
+    viewerImage.alt = `${item.kind} captured with ${item.templateName}`;
+  }
+
+  if (!mediaViewer.open) mediaViewer.showModal();
+}
+
 function addToGallery(blob, kind, dimensions) {
   const filename = captureFilename(kind, blob);
   const item = {
     blob,
     kind,
     filename,
+    templateName: templates[selectedTemplate].name,
     url: URL.createObjectURL(blob)
   };
   const card = document.createElement("article");
@@ -258,6 +307,14 @@ function addToGallery(blob, kind, dimensions) {
   const actions = document.createElement("div");
   actions.className = "gallery-actions";
 
+  const view = document.createElement("button");
+  view.type = "button";
+  view.textContent = "View";
+  view.className = "gallery-view";
+  view.setAttribute("aria-label", `View ${kind}`);
+  view.addEventListener("click", () => openGalleryViewer(item));
+  actions.appendChild(view);
+
   const download = document.createElement("a");
   download.href = item.url;
   download.download = filename;
@@ -282,6 +339,7 @@ function addToGallery(blob, kind, dimensions) {
 
   while (galleryItems.length > maxGalleryItems) {
     const removed = galleryItems.pop();
+    if (removed === viewingItem && mediaViewer.open) mediaViewer.close();
     removed.card.remove();
     URL.revokeObjectURL(removed.url);
   }
@@ -317,8 +375,31 @@ function createCanvas(width, height) {
   const context = canvas.getContext("2d");
   if (!context) throw new Error("This browser could not prepare the photo.");
   context.filter = templates[selectedTemplate].filter;
-  context.drawImage(video, 0, 0, width, height);
+  drawZoomedFrame(context, width, height);
   return canvas;
+}
+
+function drawZoomedFrame(context, width, height) {
+  if (zoomMode !== "digital" || currentZoom <= 1) {
+    context.drawImage(video, 0, 0, width, height);
+    return;
+  }
+
+  const sourceWidth = video.videoWidth / currentZoom;
+  const sourceHeight = video.videoHeight / currentZoom;
+  const sourceX = (video.videoWidth - sourceWidth) / 2;
+  const sourceY = (video.videoHeight - sourceHeight) / 2;
+  context.drawImage(
+    video,
+    sourceX,
+    sourceY,
+    sourceWidth,
+    sourceHeight,
+    0,
+    0,
+    width,
+    height
+  );
 }
 
 function canvasToJpeg(canvas) {
@@ -343,7 +424,9 @@ async function capturePhoto() {
   try {
     let photo;
     let dimensions;
-    if (selectedTemplate === "natural" && typeof ImageCapture !== "undefined") {
+    if (selectedTemplate === "natural" &&
+        !(zoomMode === "digital" && currentZoom > 1) &&
+        typeof ImageCapture !== "undefined") {
       try {
         photo = await new ImageCapture(track).takePhoto();
       } catch (error) {
@@ -383,7 +466,7 @@ function getRecordingMimeType() {
 function updateRecordingFrame(context, width, height) {
   if (!isRecording()) return;
   context.filter = templates[selectedTemplate].filter;
-  context.drawImage(video, 0, 0, width, height);
+  drawZoomedFrame(context, width, height);
   recordingFrame = requestAnimationFrame(() => updateRecordingFrame(context, width, height));
 }
 
@@ -494,6 +577,13 @@ captureBtn.addEventListener("click", capturePhoto);
 recordBtn.addEventListener("click", toggleRecording);
 zoomRange.addEventListener("input", changeZoom);
 installBtn.addEventListener("click", installApp);
+closeViewerBtn.addEventListener("click", () => mediaViewer.close());
+mediaViewer.addEventListener("close", () => {
+  viewerVideo.pause();
+  viewerVideo.removeAttribute("src");
+  viewerImage.removeAttribute("src");
+  viewingItem = null;
+});
 templateButtons.forEach(button => button.addEventListener("click", selectTemplate));
 
 window.addEventListener("beforeinstallprompt", event => {

@@ -355,6 +355,12 @@ button:disabled {
   font-size: 12px;
 }
 
+.gallery-view {
+  background: #202c40;
+  color: #e8f2ff;
+  border: 1px solid #3c526f;
+}
+
 .gallery-download {
   display: inline-block;
   background: #00c8ff;
@@ -367,6 +373,57 @@ button:disabled {
   background: #202c40;
   color: #e8f2ff;
   border: 1px solid #3c526f;
+}
+
+.media-viewer {
+  width: min(94vw, 1000px);
+  max-height: 92vh;
+  margin: auto;
+  padding: 16px;
+  border: 1px solid #3c526f;
+  border-radius: 14px;
+  background: #080b14;
+  color: white;
+}
+
+.media-viewer::backdrop {
+  background: #000c;
+}
+
+.viewer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.viewer-heading h2 {
+  font-size: 18px;
+}
+
+.viewer-close {
+  width: auto;
+  padding: 9px 14px;
+  background: #202c40;
+  color: #e8f2ff;
+  border: 1px solid #3c526f;
+}
+
+#viewerImage,
+#viewerVideo {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 78vh;
+  margin: auto;
+  object-fit: contain;
+}
+
+#viewerImage[hidden],
+#viewerVideo[hidden] {
+  display: none;
 }
 
 footer {

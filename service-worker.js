@@ -1,4 +1,4 @@
-const CACHE_NAME = "basit-hdr-camera-v8";
+const CACHE_NAME = "basit-hdr-camera-v9";
 const APP_ASSETS = [
   "./",
   "./index.html",
