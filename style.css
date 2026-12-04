@@ -1,0 +1,391 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #080b14;
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+.camera-app {
+  max-width: 850px;
+  margin: auto;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  padding: 25px 10px;
+}
+
+header h1 {
+  font-size: 30px;
+  letter-spacing: 2px;
+}
+
+header h1 span {
+  color: #00e5ff;
+}
+
+header p {
+  color: #9ba8bd;
+  margin-top: 10px;
+}
+
+.camera-screen {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border: 2px solid #00c8ff;
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 0 25px #00bfff35;
+}
+
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.camera-overlay {
+  position: absolute;
+  inset: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  font-size: 12px;
+  text-shadow: 0 1px 5px black;
+}
+
+.live {
+  color: #ff3838;
+  font-weight: bold;
+}
+
+#resolution {
+  color: white;
+}
+
+.focus-box {
+  position: absolute;
+  width: 65px;
+  height: 65px;
+  border: 1px solid #00e5ff;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.camera-info {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.camera-info span {
+  background: #142538;
+  color: #00e5ff;
+  border: 1px solid #17647d;
+  border-radius: 20px;
+  padding: 9px 17px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.templates {
+  margin: 0 0 20px;
+  padding: 18px;
+  background: #111827;
+  border: 1px solid #263449;
+  border-radius: 12px;
+}
+
+.templates h2,
+.gallery h2 {
+  margin-bottom: 6px;
+  font-size: 19px;
+}
+
+.templates > p,
+.gallery-heading > p,
+#emptyGallery {
+  color: #9ba8bd;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.template-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.template-button {
+  padding: 11px 9px;
+  background: #202c40;
+  color: #d7e4f5;
+  border: 1px solid #34445c;
+}
+
+.template-button.is-active {
+  background: #06394a;
+  color: #66edff;
+  border-color: #00c8ff;
+}
+
+.template-button:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid #00e5ff;
+  outline-offset: 3px;
+}
+
+.zoom-control {
+  max-width: 520px;
+  margin: 0 auto 20px;
+  padding: 16px 18px;
+  background: #111827;
+  border: 1px solid #263449;
+  border-radius: 12px;
+}
+
+.zoom-control label {
+  display: flex;
+  justify-content: space-between;
+  color: #e5eefc;
+  font-weight: bold;
+}
+
+.zoom-control output {
+  color: #00e5ff;
+}
+
+.zoom-control input {
+  width: 100%;
+  margin: 14px 0 8px;
+  accent-color: #00c8ff;
+}
+
+.zoom-control p {
+  color: #9ba8bd;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+button, #downloadBtn {
+  padding: 14px 20px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+  transition: 0.2s;
+}
+
+button:hover:not(:disabled), #downloadBtn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.15);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.start-btn {
+  background: #00c8ff;
+  color: #00121c;
+}
+
+#switchBtn {
+  background: #202c40;
+  color: white;
+}
+
+.install-btn {
+  background: #24334b;
+  color: #e8f2ff;
+  border: 1px solid #3c526f;
+}
+
+.record-btn {
+  background: #a52c3b;
+  color: white;
+}
+
+.record-btn.is-recording {
+  background: #e11d48;
+  animation: recording-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes recording-pulse {
+  to { filter: brightness(1.3); }
+}
+
+.capture-btn {
+  background: #00e69a;
+  color: #002719;
+}
+
+#status {
+  text-align: center;
+  color: #a8b7cb;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.gallery {
+  background: #111827;
+  border-radius: 15px;
+  padding: 20px;
+  margin-top: 25px;
+}
+
+.gallery-heading {
+  margin-bottom: 16px;
+}
+
+.gallery-heading h2 span {
+  color: #9ba8bd;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+#emptyGallery {
+  padding: 24px 12px;
+  border: 1px dashed #34445c;
+  border-radius: 10px;
+  text-align: center;
+}
+
+#emptyGallery[hidden] {
+  display: none;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.gallery-card {
+  min-width: 0;
+  padding: 10px;
+  background: #080b14;
+  border: 1px solid #263449;
+  border-radius: 12px;
+}
+
+.gallery-card img,
+.gallery-card video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #000;
+  border-radius: 8px;
+}
+
+.gallery-card h3 {
+  margin: 10px 0 4px;
+  font-size: 15px;
+}
+
+.gallery-card p {
+  margin-bottom: 10px;
+  color: #9ba8bd;
+  font-size: 12px;
+}
+
+.gallery-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.gallery-actions button,
+.gallery-download {
+  flex: 1;
+  padding: 10px 8px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.gallery-download {
+  display: inline-block;
+  background: #00c8ff;
+  color: #00121c;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.gallery-share {
+  background: #202c40;
+  color: #e8f2ff;
+  border: 1px solid #3c526f;
+}
+
+footer {
+  text-align: center;
+  color: #64748b;
+  padding: 25px;
+}
+
+@media(max-width: 500px) {
+  header h1 {
+    font-size: 23px;
+  }
+
+  .camera-app {
+    padding: 12px;
+  }
+
+  button {
+    width: 100%;
+  }
+
+  .templates,
+  .gallery {
+    padding: 14px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .zoom-control {
+    padding: 14px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b14">
+  <meta name="description" content="A browser-based HDR-style camera with device-supported zoom and high-resolution photo capture.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>HDR Camera</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="camera-app">
+    <header>
+      <h1>📸 <span>HDR CAMERA</span></h1>
+      <p>High-resolution capture, using the camera your device provides</p>
+    </header>
+
+    <main>
+      <div class="camera-screen">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="camera-overlay">
+          <span class="live">● LIVE</span>
+          <span id="resolution">Waiting for camera...</span>
+          <div class="focus-box"></div>
+        </div>
+      </div>
+
+      <div class="camera-info">
+        <span id="cameraResolution">CAMERA READY</span>
+        <span>DEVICE ZOOM</span>
+        <span>PHOTO + VIDEO</span>
+      </div>
+
+      <section class="templates" aria-labelledby="templatesTitle">
+        <h2 id="templatesTitle">Choose a look</h2>
+        <p>Selected look is applied to your photo and video.</p>
+        <div class="template-list" role="group" aria-label="Photo and video looks">
+          <button type="button" class="template-button is-active" data-template="natural" aria-pressed="true">Natural</button>
+          <button type="button" class="template-button" data-template="hdr" aria-pressed="false">HDR Pop</button>
+          <button type="button" class="template-button" data-template="warm" aria-pressed="false">Warm Glow</button>
+          <button type="button" class="template-button" data-template="cinematic" aria-pressed="false">Cinematic</button>
+          <button type="button" class="template-button" data-template="mono" aria-pressed="false">Mono</button>
+        </div>
+      </div>
+
+      <section class="zoom-control" aria-label="Camera zoom">
+        <label for="zoomRange">Zoom <output id="zoomValue" for="zoomRange">1×</output></label>
+        <input id="zoomRange" type="range" min="1" max="1" step="0.1" value="1" disabled>
+        <p>Uses optical or hardware-supported zoom when available; digital zoom can soften detail.</p>
+      </section>
+
+      <div class="controls">
+        <button type="button" id="startBtn" class="start-btn">Start Camera</button>
+        <button type="button" id="switchBtn" disabled>🔄 Switch Camera</button>
+        <button type="button" id="captureBtn" class="capture-btn" disabled>
+          📷 Capture Photo
+        </button>
+        <button type="button" id="recordBtn" class="record-btn" disabled>⏺ Record Video</button>
+        <button type="button" id="installBtn" class="install-btn">Install App</button>
+      </div>
+
+      <p id="status" role="status" aria-live="polite">Camera is not started.</p>
+
+      <section class="gallery" aria-labelledby="galleryTitle">
+        <div class="gallery-heading">
+          <h2 id="galleryTitle">My Gallery <span id="galleryCount">(0)</span></h2>
+          <p>The last 8 captures stay here while the app is open. A download is requested after each capture; use Save / Share to send media to your phone’s Photos or Gallery app.</p>
+        </div>
+        <p id="emptyGallery">Your photos and videos will appear here.</p>
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </section>
+    </main>
+
+    <footer>© 2026 Basit HDR Camera</footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
